@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moodrift</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── Mood themes ── */
+:root {
+  --ink: #1a1714;
+  --paper: #f5f0e8;
+  --paper2: #ede8df;
+  --accent: #c8793a;
+  --accent-light: #f0d5b8;
+  --muted: #8a8278;
+  --border: rgba(26,23,20,0.12);
+  --sidebar-bg: #1a1714;
+  --radius: 16px;
+  --font-display: 'Fraunces', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --theme-transition: background 0.8s ease, color 0.8s ease;
+}
+
+/* Mood theme overrides */
+body.mood-happy    { --paper:#fffbf0; --paper2:#fff5d6; --accent:#e8a530; --accent-light:#fde68a; --sidebar-bg:#2a1f00; }
+body.mood-calm     { --paper:#f0faf6; --paper2:#d4f0e8; --accent:#2d9e75; --accent-light:#a7f0d4; --sidebar-bg:#022b1e; }
+body.mood-anxious  { --paper:#fff8f0; --paper2:#fde8cc; --accent:#c05a2e; --accent-light:#fcd0a8; --sidebar-bg:#2a1000; }
+body.mood-sad      { --paper:#f0f4ff; --paper2:#dde5ff; --accent:#4a6fcc; --accent-light:#c0ceff; --sidebar-bg:#0a0f2a; }
+body.mood-excited  { --paper:#fff0f8; --paper2:#fcd4ee; --accent:#c83888; --accent-light:#ffb8df; --sidebar-bg:#280018; }
+body.mood-tired    { --paper:#f4f4f8; --paper2:#e4e4ee; --accent:#6868a8; --accent-light:#d0d0f0; --sidebar-bg:#101028; }
+body.mood-grateful { --paper:#f0fff4; --paper2:#ccf0d8; --accent:#2e8844; --accent-light:#a0f0b8; --sidebar-bg:#001a0c; }
+body.mood-stressed { --paper:#fff0f0; --paper2:#fdd8d8; --accent:#c04040; --accent-light:#ffb8b8; --sidebar-bg:#280000; }
+body.mood-content  { --paper:#f0f6ff; --paper2:#d8e8ff; --accent:#5080c8; --accent-light:#b8d4ff; --sidebar-bg:#080f28; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+  transition: var(--theme-transition);
+}
+
+/* ══ ONBOARDING SCREEN ══ */
+#onboarding {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sidebar-bg);
+  transition: background 0.8s ease;
+}
+
+.onboard-card {
+  background: var(--paper);
+  border-radius: 28px;
+  padding: 52px 48px;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+  transition: background 0.8s ease;
+}
+
+.onboard-logo {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 6px;
+  transition: color 0.6s ease;
+}
+
+.onboard-tagline {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 40px;
+}
+
+.onboard-field-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.onboard-input {
+  width: 100%;
+  background: var(--paper2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 18px;
+  transition: border-color 0.15s;
+  outline: none;
+}
+
+.onboard-input:focus { border-color: var(--accent); }
+
+.avatar-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.avatar-opt {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  font-size: 22px;
+  cursor: pointer;
+  background: var(--paper2);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.avatar-opt:hover { transform: scale(1.1); }
+.avatar-opt.selected { border-color: var(--accent); transform: scale(1.15); box-shadow: 0 0 0 3px var(--accent-light); }
+
+.btn-start {
+  width: 100%;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+  margin-top: 6px;
+}
+
+.btn-start:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+.login-divider {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 20px 0 0;
+}
+
+.login-link {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+/* ══ MAIN APP ══ */
+#app { display: none; }
+
+.shell {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--sidebar-bg);
+  color: var(--paper);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  transition: background 0.8s ease;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--accent-light);
+  letter-spacing: -0.5px;
+  transition: color 0.6s ease;
+}
+
+/* User profile pill in sidebar */
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.user-avatar {
+  font-size: 22px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.user-info { flex: 1; min-width: 0; }
+
+.user-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-email {
+  font-size: 11px;
+  color: rgba(245,240,232,0.4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-logout {
+  background: none;
+  border: none;
+  color: rgba(245,240,232,0.3);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 2px;
+  transition: color 0.15s;
+}
+
+.btn-logout:hover { color: rgba(245,240,232,0.7); }
+
+.nav { display: flex; flex-direction: column; gap: 4px; }
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: rgba(245,240,232,0.5);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: 10px;
+  text-align: left;
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-btn:hover { background: rgba(245,240,232,0.08); color: var(--paper); }
+.nav-btn.active { background: var(--accent); color: white; }
+.nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* Current mood indicator in sidebar */
+.current-mood-wrap {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.current-mood-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.35);
+  margin-bottom: 4px;
+}
+
+.current-mood-val {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--accent-light);
+  transition: color 0.6s ease;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  font-size: 11px;
+  color: rgba(245,240,232,0.2);
+  line-height: 1.8;
+}
+
+/* ── Main ── */
+.main {
+  padding: 48px 52px;
+  max-width: 860px;
+  transition: var(--theme-transition);
+}
+
+.page { display: none; }
+.page.active { display: block; animation: pageIn 0.3s ease both; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header { margin-bottom: 36px; }
+
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.page-header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+.today-date {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+/* ── Mood theme banner ── */
+.mood-theme-banner {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  background: var(--accent-light);
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin-bottom: 28px;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 500;
+  transition: background 0.6s ease;
+}
+
+.mood-theme-banner.visible { display: flex; animation: fadeSlideUp 0.4s ease both; }
+.mood-theme-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; transition: background 0.6s; }
+
+/* ── Section labels ── */
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+/* ── Mood grid ── */
+.mood-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+
+.mood-chip {
+  border: 1.5px solid var(--border);
+  background: white;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mood-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.mood-chip.selected { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.mood-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Energy slider ── */
+.slider-row { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
+.slider-wrap { flex: 1; }
+.slider-label-group { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 3px;
+  background: var(--paper2);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--paper);
+  box-shadow: 0 0 0 1.5px var(--accent);
+  cursor: pointer;
+  transition: background 0.6s, box-shadow 0.6s;
+}
+
+.energy-val {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 300;
+  min-width: 48px;
+  text-align: right;
+  color: var(--accent);
+  transition: color 0.6s;
+}
+
+/* ── Journal textarea ── */
+.journal-field {
+  width: 100%;
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.75;
+  color: var(--ink);
+  resize: none;
+  min-height: 160px;
+  transition: border-color 0.15s;
+  margin-bottom: 20px;
+}
+
+.journal-field:focus { outline: none; border-color: var(--accent); }
+.journal-field::placeholder { color: var(--muted); }
+
+/* ── Tags ── */
+.tags-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+
+.tag {
+  border: 1px solid var(--border);
+  background: var(--paper2);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.tag:hover { border-color: var(--accent); color: var(--accent); }
+.tag.selected { background: var(--accent-light); border-color: var(--accent); color: var(--ink); font-weight: 500; }
+
+/* ── Buttons ── */
+.btn-save {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 12px;
+  padding: 14px 32px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.btn-save:hover { background: var(--accent); transform: translateY(-1px); }
+.btn-save:active { transform: scale(0.98); }
+
+/* ── Affirmation card ── */
+.affirmation-wrap {
+  margin-top: 28px;
+  animation: fadeSlideUp 0.5s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.affirmation-card {
+  background: var(--sidebar-bg);
+  border-radius: 20px;
+  padding: 26px 28px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.8s ease;
+}
+
+.affirmation-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.08;
+}
+
+.affirmation-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.6s;
+}
+
+.affirmation-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+
+.affirmation-text {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--accent-light);
+  line-height: 1.65;
+  position: relative;
+  z-index: 1;
+  transition: color 0.6s;
+}
+
+.affirmation-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(245,240,232,0.4);
+  font-size: 13px;
+}
+
+.dots span {
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: dotPulse 1.2s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotPulse {
+  0%,80%,100% { opacity: 0.2; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+.affirmation-new-btn {
+  margin-top: 14px;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  z-index: 1;
+}
+
+.affirmation-new-btn:hover { background: rgba(255,255,255,0.06); }
+
+/* ── Entries ── */
+.entries-list { display: flex; flex-direction: column; gap: 14px; }
+
+.entry-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  transition: border-color 0.15s, transform 0.15s;
+  cursor: default;
+  position: relative;
+}
+
+.entry-card:hover { border-color: var(--accent); transform: translateX(4px); }
+
+.entry-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.entry-mood-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.entry-meta { font-size: 12px; color: var(--muted); text-align: right; }
+
+.entry-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.entry-affirmation {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.entry-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.entry-tag { font-size: 11px; background: var(--accent-light); color: var(--ink); padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+
+.entry-energy-bar {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  border-radius: 16px 0 0 16px;
+}
+
+/* ── Stats / Insights ── */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
+
+.stat-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 4px;
+  color: var(--accent);
+  transition: color 0.6s;
+}
+
+.stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+
+.chart-wrap {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.chart-title { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+
+.mood-bar-list { display: flex; flex-direction: column; gap: 10px; }
+.mood-bar-row { display: flex; align-items: center; gap: 12px; }
+.mood-bar-label { font-size: 13px; width: 90px; }
+.mood-bar-track { flex: 1; height: 6px; background: var(--paper2); border-radius: 3px; overflow: hidden; }
+.mood-bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(.34,1.56,.64,1); }
+.mood-bar-count { font-size: 12px; color: var(--muted); min-width: 24px; text-align: right; }
+
+/* ── Reminder banner ── */
+.reminder-card {
+  background: var(--accent-light);
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  transition: background 0.6s;
+}
+
+.reminder-icon { font-size: 22px; flex-shrink: 0; }
+
+.reminder-text { flex: 1; }
+.reminder-text strong { display: block; font-weight: 500; margin-bottom: 2px; }
+.reminder-text span { font-size: 12px; color: var(--muted); }
+
+.btn-set-reminder {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-body);
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.btn-set-reminder:hover { background: var(--accent); }
+
+/* ── Reminder modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--paper);
+  border-radius: 24px;
+  padding: 36px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+}
+
+.modal h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 300;
+  font-style: italic;
+  margin-bottom: 6px;
+}
+
+.modal p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+.modal-field-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+
+.modal-input {
+  width: 100%;
+  background: var(--paper2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  margin-bottom: 16px;
+}
+
+.modal-input:focus { border-color: var(--accent); }
+
+.modal-actions { display: flex; gap: 10px; margin-top: 6px; }
+
+.btn-modal-cancel {
+  flex: 1;
+  background: var(--paper2);
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+
+.btn-modal-cancel:hover { background: var(--border); }
+
+.btn-modal-confirm {
+  flex: 2;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-modal-confirm:hover { filter: brightness(1.1); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  z-index: 999;
+  pointer-events: none;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Empty state ── */
+.empty { text-align: center; padding: 60px 0; color: var(--muted); }
+.empty-icon { font-family: var(--font-display); font-size: 48px; font-weight: 300; font-style: italic; color: var(--accent-light); margin-bottom: 12px; }
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 16px 20px; gap: 12px; }
+  .nav { flex-direction: row; }
+  .current-mood-wrap, .sidebar-footer { display: none; }
+  .main { padding: 24px 18px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .page-header h1 { font-size: 30px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ ONBOARDING ══ -->
+<div id="onboarding">
+  <div class="onboard-card">
+    <div class="onboard-logo">moodrift</div>
+    <div class="onboard-tagline">your daily emotional journal</div>
+
+    <div id="signupView">
+      <label class="onboard-field-label">Your name</label>
+      <input class="onboard-input" id="ob-name" type="text" placeholder="e.g. Arjun" autocomplete="off">
+
+      <label class="onboard-field-label">Email address</label>
+      <input class="onboard-input" id="ob-email" type="email" placeholder="you@example.com" autocomplete="email">
+
+      <label class="onboard-field-label">Pick an avatar</label>
+      <div class="avatar-row" id="avatarRow"></div>
+
+      <button class="btn-start" onclick="startJourney()">Start journaling →</button>
+      <div class="login-divider">Already have a profile? <span class="login-link" onclick="showLogin()">Sign in</span></div>
+    </div>
+
+    <div id="loginView" style="display:none">
+      <label class="onboard-field-label">Email address</label>
+      <input class="onboard-input" id="login-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <button class="btn-start" onclick="loginUser()">Continue →</button>
+      <div class="login-divider">New here? <span class="login-link" onclick="showSignup()">Create profile</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="logo">moodrift</div>
+
+      <div class="user-pill">
+        <div class="user-avatar" id="sb-avatar"></div>
+        <div class="user-info">
+          <div class="user-name" id="sb-name"></div>
+          <div class="user-email" id="sb-email"></div>
+        </div>
+        <button class="btn-logout" onclick="logout()" title="Sign out">✕</button>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" onclick="showPage('write')" id="nav-write">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4Z"/></svg>
+          Write
+        </button>
+        <button class="nav-btn" onclick="showPage('entries')" id="nav-entries">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Entries
+        </button>
+        <button class="nav-btn" onclick="showPage('insights')" id="nav-insights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Insights
+        </button>
+      </nav>
+
+      <div class="current-mood-wrap">
+        <div class="current-mood-label">Last mood</div>
+        <div class="current-mood-val" id="sb-mood">—</div>
+      </div>
+
+      <div class="sidebar-footer">
+        Your journal stays on<br>your device. Always private.
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Write page -->
+      <div class="page active" id="page-write">
+        <div class="page-header">
+          <div class="today-date" id="today-display"></div>
+          <h1>How are you<br><em style="color:var(--accent)">feeling?</em></h1>
+        </div>
+
+        <div class="mood-theme-banner" id="moodBanner">
+          <div class="mood-theme-dot"></div>
+          <span id="moodBannerText"></span>
+        </div>
+
+        <div class="section-label">Your mood</div>
+        <div class="mood-grid" id="moodGrid"></div>
+
+        <div class="section-label">Energy level</div>
+        <div class="slider-row">
+          <div class="slider-wrap">
+            <input type="range" id="energySlider" min="1" max="10" value="5" oninput="document.getElementById('energyVal').textContent=this.value">
+            <div class="slider-label-group"><span>Drained</span><span>Energized</span></div>
+          </div>
+          <div class="energy-val" id="energyVal">5</div>
+        </div>
+
+        <div class="section-label">What's on your mind?</div>
+        <textarea class="journal-field" id="journalText" placeholder="Start writing… let it flow." rows="6"></textarea>
+
+        <div class="section-label">Tags</div>
+        <div class="tags-row" id="tagsRow"></div>
+
+        <button class="btn-save" onclick="saveEntry()">Save entry →</button>
+
+        <div id="affirmationWrap" style="display:none" class="affirmation-wrap">
+          <div class="affirmation-card">
+            <div class="affirmation-label">Claude for you</div>
+            <div id="affirmationText" class="affirmation-loading">
+              <div class="dots"><span></span><span></span><span></span></div>
+              Crafting your affirmation…
+            </div>
+            <button class="affirmation-new-btn" onclick="refreshAffirmation()" id="refreshBtn" style="display:none">Try another ↺</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entries page -->
+      <div class="page" id="page-entries">
+        <div class="page-header">
+          <h1>Your <em style="color:var(--accent)">entries</em></h1>
+          <p id="entries-subtitle"></p>
+        </div>
+        <div class="entries-list" id="entriesList"></div>
+      </div>
+
+      <!-- Insights page -->
+      <div class="page" id="page-insights">
+        <div class="page-header">
+          <h1>Your <em style="color:var(--accent)">insights</em></h1>
+          <p>Patterns from your journal.</p>
+        </div>
+
+        <div class="reminder-card" id="reminderCard">
+          <div class="reminder-icon">🔔</div>
+          <div class="reminder-text">
+            <strong>Daily check-in reminder</strong>
+            <span id="reminderStatus">Set a time to get notified to journal each day.</span>
+          </div>
+          <button class="btn-set-reminder" onclick="openReminderModal()">Set reminder</button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="chart-wrap">
+          <div class="chart-title">Energy over time</div>
+          <canvas id="energyChart" height="90"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Mood frequency</div>
+          <div class="mood-bar-list" id="moodBars"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Reminder modal -->
+<div class="modal-overlay" id="reminderModal">
+  <div class="modal">
+    <h2>Daily reminder</h2>
+    <p>We'll show a browser notification at your chosen time. Make sure to allow notifications when prompted.</p>
+    <label class="modal-field-label">Reminder time</label>
+    <input class="modal-input" type="time" id="reminderTime" value="20:00">
+    <label class="modal-field-label">Message</label>
+    <input class="modal-input" type="text" id="reminderMsg" value="Time to check in with yourself 🌙" maxlength="80">
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeReminderModal()">Cancel</button>
+      <button class="btn-modal-confirm" onclick="saveReminder()">Enable reminders →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ──
+const MOODS = [
+  { label:'Happy',    color:'#e8a530', bg:'#fdf0d0', class:'mood-happy'    },
+  { label:'Calm',     color:'#2d9e75', bg:'#d4f0e8', class:'mood-calm'     },
+  { label:'Anxious',  color:'#c05a2e', bg:'#fad8c8', class:'mood-anxious'  },
+  { label:'Sad',      color:'#4a6fcc', bg:'#d0dcf4', class:'mood-sad'      },
+  { label:'Excited',  color:'#c83888', bg:'#f4cce4', class:'mood-excited'  },
+  { label:'Tired',    color:'#6868a8', bg:'#e0e0f0', class:'mood-tired'    },
+  { label:'Grateful', color:'#2e8844', bg:'#d8f0cc', class:'mood-grateful' },
+  { label:'Stressed', color:'#c04040', bg:'#f4cccc', class:'mood-stressed' },
+  { label:'Content',  color:'#5080c8', bg:'#d4e4f4', class:'mood-content'  },
+];
+
+const TAGS = ['work','family','health','creative','social','nature','exercise','food','travel','learning','self-care','goals'];
+const AVATARS = ['🌸','🌿','⭐','🌊','🔥','🌙','🦋','🎯','🍃'];
+
+const MOOD_PHRASES = {
+  Happy:    "The world feels a little brighter today.",
+  Calm:     "Still waters run deep.",
+  Anxious:  "It's okay — breathe, one step at a time.",
+  Sad:      "Your feelings are valid. Be gentle with yourself.",
+  Excited:  "That energy is electric — ride it!",
+  Tired:    "Rest is productive too. You've done enough.",
+  Grateful: "Gratitude is a superpower. Keep noticing the good.",
+  Stressed: "You're carrying a lot. Let some of it go here.",
+  Content:  "Contentment is a quiet kind of joy.",
+};
+
+let currentUser = null;
+let entries = [];
+let selectedMood = null;
+let selectedTags = [];
+let selectedAvatar = AVATARS[0];
+let energyChart = null;
+let lastEntry = null;
+let reminderInterval = null;
+
+// ── Storage helpers ──
+function userKey(k) { return `mr_${currentUser.email}_${k}`; }
+
+function loadEntries() {
+  entries = JSON.parse(localStorage.getItem(userKey('entries')) || '[]');
+}
+
+function saveEntries() {
+  localStorage.setItem(userKey('entries'), JSON.stringify(entries));
+}
+
+// ── Onboarding ──
+function initAvatarRow() {
+  const row = document.getElementById('avatarRow');
+  row.innerHTML = '';
+  AVATARS.forEach((a, i) => {
+    const el = document.createElement('div');
+    el.className = 'avatar-opt' + (i === 0 ? ' selected' : '');
+    el.textContent = a;
+    el.onclick = () => {
+      document.querySelectorAll('.avatar-opt').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedAvatar = a;
+    };
+    row.appendChild(el);
+  });
+}
+
+initAvatarRow();
+
+function startJourney() {
+  const name = document.getElementById('ob-name').value.trim();
+  const email = document.getElementById('ob-email').value.trim();
+  if (!name) { showToast('Please enter your name'); return; }
+  if (!email || !email.includes('@')) { showToast('Please enter a valid email'); return; }
+
+  const user = { name, email, avatar: selectedAvatar, joined: new Date().toISOString() };
+  // Save user profile
+  const allUsers = JSON.parse(localStorage.getItem('mr_users') || '{}');
+  allUsers[email] = user;
+  localStorage.setItem('mr_users', JSON.stringify(allUsers));
+  localStorage.setItem('mr_current', email);
+
+  currentUser = user;
+  loadEntries();
+  launchApp();
+}
+
+function showLogin() {
+  document.getElementById('signupView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'block';
+}
+
+function showSignup() {
+  document.getElementById('signupView').style.display = 'block';
+  document.getElementById('loginView').style.display = 'none';
+}
+
+function loginUser() {
+  const email = document.getElementById('login-email').value.trim();
+  const allUsers = JSON.parse(localStorage.getItem('mr_users') || '{}');
+  if (!allUsers[email]) { showToast('No profile found for this email. Sign up first!'); return; }
+  currentUser = allUsers[email];
+  localStorage.setItem('mr_current', email);
+  loadEntries();
+  launchApp();
+}
+
+function logout() {
+  localStorage.removeItem('mr_current');
+  currentUser = null;
+  entries = [];
+  selectedMood = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('onboarding').style.display = 'flex';
+  // Reset theme
+  document.body.className = '';
+  showSignup();
+}
+
+// ── App launch ──
+function launchApp() {
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Populate sidebar
+  document.getElementById('sb-avatar').textContent = currentUser.avatar;
+  document.getElementById('sb-name').textContent = currentUser.name;
+  document.getElementById('sb-email').textContent = currentUser.email;
+
+  // Date
+  document.getElementById('today-display').textContent = new Date().toLocaleDateString('en-IN', {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  });
+
+  // Build mood grid
+  const grid = document.getElementById('moodGrid');
+  grid.innerHTML = '';
+  MOODS.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'mood-chip';
+    btn.dataset.mood = m.label;
+    btn.innerHTML = `<span class="mood-dot" style="background:${m.color}"></span>${m.label}`;
+    btn.onclick = () => selectMood(m, btn);
+    grid.appendChild(btn);
+  });
+
+  // Build tags
+  const tagsRow = document.getElementById('tagsRow');
+  tagsRow.innerHTML = '';
+  TAGS.forEach(t => {
+    const el = document.createElement('span');
+    el.className = 'tag';
+    el.textContent = t;
+    el.onclick = () => {
+      el.classList.toggle('selected');
+      selectedTags = selectedTags.includes(t) ? selectedTags.filter(x => x !== t) : [...selectedTags, t];
+    };
+    tagsRow.appendChild(el);
+  });
+
+  // Last mood
+  if (entries.length) {
+    const last = entries[0];
+    document.getElementById('sb-mood').textContent = last.mood;
+    applyMoodTheme(last.mood);
+  }
+
+  // Reminder
+  const saved = localStorage.getItem(userKey('reminder'));
+  if (saved) {
+    const r = JSON.parse(saved);
+    document.getElementById('reminderStatus').textContent = `Reminder set for ${r.time} daily.`;
+    scheduleReminder(r);
+  }
+}
+
+// ── Mood selection & theme ──
+function selectMood(m, btn) {
+  document.querySelectorAll('.mood-chip').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood = m.label;
+  applyMoodTheme(m.label);
+
+  const banner = document.getElementById('moodBanner');
+  document.getElementById('moodBannerText').textContent = MOOD_PHRASES[m.label] || '';
+  banner.classList.add('visible');
+  document.getElementById('sb-mood').textContent = m.label;
+}
+
+function applyMoodTheme(moodLabel) {
+  const m = MOODS.find(x => x.label === moodLabel);
+  if (!m) return;
+  const classes = MOODS.map(x => x.class);
+  document.body.classList.remove(...classes);
+  document.body.classList.add(m.class);
+}
+
+function getMoodColor(l) { const m = MOODS.find(x => x.label === l); return m ? m.color : '#aaa'; }
+function getMoodBg(l) { const m = MOODS.find(x => x.label === l); return m ? m.bg : '#eee'; }
+
+// ── Save entry ──
+function saveEntry() {
+  const text = document.getElementById('journalText').value.trim();
+  if (!selectedMood && !text) { showToast('Pick a mood or write something!'); return; }
+  const entry = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    mood: selectedMood || 'Unset',
+    energy: parseInt(document.getElementById('energySlider').value),
+    text,
+    tags: [...selectedTags],
+    affirmation: null,
+  };
+  entries.unshift(entry);
+  saveEntries();
+  showToast('Entry saved ✓');
+  lastEntry = entry;
+  fetchAffirmation(entry);
+
+  // Reset form
+  selectedMood = null;
+  selectedTags = [];
+  document.querySelectorAll('.mood-chip').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.tag').forEach(b => b.classList.remove('selected'));
+  document.getElementById('journalText').value = '';
+  document.getElementById('energySlider').value = 5;
+  document.getElementById('energyVal').textContent = '5';
+  document.getElementById('moodBanner').classList.remove('visible');
+}
+
+// ── Affirmations ──
+async function fetchAffirmation(entry) {
+  const wrap = document.getElementById('affirmationWrap');
+  const textEl = document.getElementById('affirmationText');
+  const refreshBtn = document.getElementById('refreshBtn');
+
+  wrap.style.display = 'block';
+  textEl.className = 'affirmation-loading';
+  textEl.innerHTML = `<div class="dots"><span></span><span></span><span></span></div> Crafting your affirmation…`;
+  refreshBtn.style.display = 'none';
+
+  const ctx = [
+    `Name: ${currentUser.name}`,
+    entry.mood ? `Mood: ${entry.mood}` : '',
+    `Energy: ${entry.energy}/10`,
+    entry.text ? `Journal: "${entry.text}"` : '',
+    entry.tags?.length ? `Tags: ${entry.tags.join(', ')}` : '',
+  ].filter(Boolean).join('\n');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are a warm, soulful journal companion. Based on the user's mood, energy, and journal entry, write ONE beautiful personalized affirmation (2-3 sentences). Be specific to what they wrote — never generic. Address them by name. If struggling, be gentle and validating. If doing well, amplify and celebrate. Write as flowing, heartfelt prose. No labels or prefixes.`,
+        messages: [{ role: 'user', content: ctx }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('') || 'You are doing beautifully. Keep going.';
+    textEl.className = 'affirmation-text';
+    textEl.textContent = text;
+    refreshBtn.style.display = 'inline-block';
+    // Save affirmation into the entry
+    entries[0].affirmation = text;
+    saveEntries();
+  } catch(e) {
+    textEl.className = 'affirmation-text';
+    textEl.textContent = `${currentUser.name}, you are seen, you are valued, and every feeling you have matters.`;
+    refreshBtn.style.display = 'inline-block';
+  }
+}
+
+function refreshAffirmation() {
+  if (lastEntry) fetchAffirmation(lastEntry);
+}
+
+// ── Pages ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'entries') renderEntries();
+  if (name === 'insights') renderInsights();
+}
+
+// ── Render entries ──
+function renderEntries() {
+  const list = document.getElementById('entriesList');
+  const sub = document.getElementById('entries-subtitle');
+  sub.textContent = entries.length ? `${entries.length} entr${entries.length===1?'y':'ies'} written.` : 'No entries yet.';
+  if (!entries.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">✍</div><p>Write your first entry to see it here.</p></div>`;
+    return;
+  }
+  list.innerHTML = entries.map(e => {
+    const d = new Date(e.date);
+    const dateStr = d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+    const timeStr = d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    const tags = e.tags?.length ? e.tags.map(t => `<span class="entry-tag">${t}</span>`).join('') : '';
+    return `
+    <div class="entry-card" onclick="applyMoodTheme('${e.mood}')">
+      <div class="entry-energy-bar" style="background:${getMoodColor(e.mood)};opacity:${0.25+e.energy*0.055}"></div>
+      <div class="entry-top">
+        <div class="entry-mood-badge" style="background:${getMoodBg(e.mood)};color:${getMoodColor(e.mood)}">
+          <span style="width:7px;height:7px;border-radius:50%;background:${getMoodColor(e.mood)};display:inline-block"></span>
+          ${e.mood} · ${e.energy}/10
+        </div>
+        <div class="entry-meta">${dateStr}<br>${timeStr}</div>
+      </div>
+      ${e.text ? `<div class="entry-text">${e.text}</div>` : ''}
+      ${e.affirmation ? `<div class="entry-affirmation">✦ ${e.affirmation}</div>` : ''}
+      ${tags ? `<div class="entry-tags">${tags}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── Insights ──
+function renderInsights() {
+  const total = entries.length;
+  const avgEnergy = total ? (entries.reduce((a,b) => a+b.energy,0)/total).toFixed(1) : '—';
+  const streak = calcStreak();
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total entries</div></div>
+    <div class="stat-card"><div class="stat-num">${avgEnergy}</div><div class="stat-label">Avg energy</div></div>
+    <div class="stat-card"><div class="stat-num">${streak}</div><div class="stat-label">Day streak</div></div>
+  `;
+
+  const last14 = [...entries].reverse().slice(-14);
+  const labels = last14.map(e => new Date(e.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'}));
+  const data = last14.map(e => e.energy);
+
+  if (energyChart) energyChart.destroy();
+  energyChart = new Chart(document.getElementById('energyChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c8793a',
+        backgroundColor: 'rgba(200,121,58,0.07)',
+        borderWidth: 2,
+        pointBackgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c8793a',
+        pointRadius: 4,
+        tension: 0.4,
+        fill: true,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min:0, max:10, grid:{color:'rgba(0,0,0,0.04)'}, ticks:{font:{family:'DM Sans',size:11},color:'#8a8278'} },
+        x: { grid:{display:false}, ticks:{font:{family:'DM Sans',size:11},color:'#8a8278'} }
+      },
+      responsive: true,
+    }
+  });
+
+  const counts = {};
+  entries.forEach(e => { counts[e.mood] = (counts[e.mood]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const max = sorted[0]?.[1]||1;
+  document.getElementById('moodBars').innerHTML = sorted.length ? sorted.map(([mood,count]) => `
+    <div class="mood-bar-row">
+      <span class="mood-bar-label">${mood}</span>
+      <div class="mood-bar-track"><div class="mood-bar-fill" style="width:${(count/max)*100}%;background:${getMoodColor(mood)}"></div></div>
+      <span class="mood-bar-count">${count}</span>
+    </div>`).join('') : '<p style="font-size:13px;color:var(--muted)">No data yet.</p>';
+}
+
+function calcStreak() {
+  if (!entries.length) return 0;
+  const days = new Set(entries.map(e => new Date(e.date).toDateString()));
+  let streak=0, d=new Date();
+  while(days.has(d.toDateString())) { streak++; d.setDate(d.getDate()-1); }
+  return streak;
+}
+
+// ── Reminders (browser notifications) ──
+function openReminderModal() { document.getElementById('reminderModal').classList.add('open'); }
+function closeReminderModal() { document.getElementById('reminderModal').classList.remove('open'); }
+
+async function saveReminder() {
+  const time = document.getElementById('reminderTime').value;
+  const msg = document.getElementById('reminderMsg').value;
+  if (!time) { showToast('Pick a time first'); return; }
+
+  if (Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+
+  if (Notification.permission !== 'granted') {
+    showToast('Please allow notifications in your browser settings');
+    closeReminderModal();
+    return;
+  }
+
+  const r = { time, msg };
+  localStorage.setItem(userKey('reminder'), JSON.stringify(r));
+  document.getElementById('reminderStatus').textContent = `Reminder set for ${time} daily.`;
+  scheduleReminder(r);
+  showToast(`Reminder set for ${time} ✓`);
+  closeReminderModal();
+}
+
+function scheduleReminder(r) {
+  if (reminderInterval) clearInterval(reminderInterval);
+  reminderInterval = setInterval(() => {
+    const now = new Date();
+    const hhmm = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    if (hhmm === r.time && Notification.permission === 'granted') {
+      new Notification('Moodrift — time to journal 🌙', {
+        body: r.msg,
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🌸</text></svg>'
+      });
+    }
+  }, 60000);
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Auto-login ──
+(function() {
+  const email = localStorage.getItem('mr_current');
+  if (email) {
+    const allUsers = JSON.parse(localStorage.getItem('mr_users') || '{}');
+    if (allUsers[email]) {
+      currentUser = allUsers[email];
+      loadEntries();
+      launchApp();
+      return;
+    }
+  }
+  document.getElementById('onboarding').style.display = 'flex';
+})();
+</script>
+</body>
+</html>
